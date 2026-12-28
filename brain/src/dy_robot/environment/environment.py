@@ -16,7 +16,6 @@ class Environment:
             weather=sensors.get_weather(),
             calendar_events=sensors.get_calendar_events(),
             notifications=self._inbox.snapshot(),
-            claude_status=sensors.get_claude_status(),
         )
 
     def wait_for_news(self, timeout: float) -> None:

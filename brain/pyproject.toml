@@ -5,12 +5,17 @@ description = "Connects a desktop robot to what happens on the PC"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "icalendar>=7.3.3",
+    "psutil>=7.2.2",
     "pyserial>=3.5",
+    "recurring-ical-events>=3.10.3",
 ]
 
 [project.scripts]
 robot-agent = "dy_robot.controller:main"
 robot-keyboard = "dy_robot.keyboard:main"
+robot-claude-hook = "dy_robot.claude_hook:main"
+robot-hooks = "dy_robot.hooks_setup:main"
 
 [dependency-groups]
 dev = [

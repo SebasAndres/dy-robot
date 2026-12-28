@@ -16,6 +16,7 @@ MONITOR_COMMAND = (
     "--user",
     "--json=short",
     "--match=type='method_call',interface='org.freedesktop.Notifications',member='Notify'",
+    "--match=type='signal',interface='dyrobot.ClaudeCode',member='Notify'",
     "monitor",
 )
 
