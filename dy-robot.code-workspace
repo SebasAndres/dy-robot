@@ -1,0 +1,9 @@
+{
+  "folders": [
+    { "path": "firmware" },
+    { "path": "brain" }
+  ],
+  "extensions": {
+    "recommendations": ["platformio.platformio-ide", "ms-python.python"]
+  }
+}

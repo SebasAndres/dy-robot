@@ -1,0 +1,22 @@
+[project]
+name = "dy-robot"
+version = "0.1.0"
+description = "Connects a desktop robot to what happens on the PC"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+robot-agent = "dy_robot.controller:main"
+robot-keyboard = "dy_robot.keyboard:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
