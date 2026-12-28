@@ -1,19 +1,24 @@
 #include <Arduino.h>
 
+#include "boards/board.h"
 #include "commands.h"
+#include "links/active_link.h"
 
-Robot robot;
+Robot robot(BOARD);
+ActiveLink active_link;
+Link& pc = active_link;
 
 void setup(){
-  Serial.begin(9600);
+  pc.begin();
   robot.begin();
 }
 
 void loop(){
   unsigned long now = millis();
 
-  if (Serial.available()) handleCommand(robot, Serial.read());
-  if (robot.wasButtonPressed(now)) Serial.println("button pressed");
+  char key;
+  if (pc.receive(key)) handleCommand(robot, key);
+  if (robot.wasButtonPressed(now)) pc.send("button pressed");
 
   robot.step(now);
   robot.draw();
