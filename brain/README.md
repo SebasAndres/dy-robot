@@ -10,13 +10,13 @@
 
 | Módulo | Responsabilidad |
 |---|---|
-| `robot.py` | Ánimos del robot y respuesta a sus eventos |
+| `robot.py` | Ánimos del robot, y envío y recepción de mensajes |
 | `links/` | Conexión con el robot: puerto serie o ROS 2 |
 | `keyboard.py` | Control manual |
 | `controller.py` | Ciclo del agente: observar, reaccionar, elegir, aprender |
-| `reactions.py` | Qué expresión breve provoca cada hook de Claude Code, y cuánto dura |
+| `reactions.py` | Qué expresión breve provoca cada hook de Claude Code o evento del robot, y cuánto dura |
 | `agent.py` | Decide qué es relevante y qué ánimo mostrar |
-| `environment/` | Lo que el agente observa: notificaciones, hora, sistema, clima, calendario |
+| `environment/` | Lo que el agente observa: notificaciones, eventos del robot, hora, sistema, clima, calendario |
 | `claude_hook.py` | Convierte los hooks de Claude Code en notificaciones |
 | `hooks_setup.py` | Agrega y saca los hooks en la configuración de Claude Code |
 
@@ -86,6 +86,6 @@ El clima viene de [Open-Meteo](https://open-meteo.com), que recibe esas coordena
 
 Llegan al agente como notificaciones de la app `Claude Code`, sin mostrar nada en pantalla.
 
-`uv run robot-hooks add` agrega a `~/.claude/settings.json` un hook por cada evento de `reactions.py`, y `uv run robot-hooks remove` los saca. Los demás hooks no se tocan, y la versión anterior queda en `settings.json.robot-backup`.
+`uv run robot-hooks add` agrega a `~/.claude/settings.json` un hook por cada evento de `CLAUDE_REACTIONS`, en `reactions.py`, y `uv run robot-hooks remove` los saca. Los demás hooks no se tocan, y la versión anterior queda en `settings.json.robot-backup`.
 
-Hay que volver a correr `add` si se agrega un evento a `reactions.py` o se mueve el repositorio.
+Hay que volver a correr `add` si se agrega un evento a `CLAUDE_REACTIONS` o se mueve el repositorio.

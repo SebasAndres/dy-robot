@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from dy_robot.claude_hook import APP_NAME
+from dy_robot import claude_hook, robot
 from dy_robot.environment.notifications import Notification
 from dy_robot.robot import Mood
 
@@ -20,11 +20,19 @@ CLAUDE_REACTIONS: dict[str, Reaction] = {
     "Notification": Reaction(Mood.SURPRISED, 3),
 }
 
+ROBOT_REACTIONS: dict[str, Reaction] = {
+    robot.BUTTON_PRESSED: Reaction(Mood.HAPPY, 3),
+}
+
+REACTIONS: dict[str, dict[str, Reaction]] = {
+    claude_hook.APP_NAME: CLAUDE_REACTIONS,
+    robot.APP_NAME: ROBOT_REACTIONS,
+}
+
 
 def choose_reaction(notifications: Iterable[Notification]) -> Reaction | None:
-    """The reaction to the latest Claude Code event that has one."""
+    """The reaction to the latest notification that has one."""
     reaction = None
     for notification in notifications:
-        if notification.app == APP_NAME:
-            reaction = CLAUDE_REACTIONS.get(notification.title, reaction)
+        reaction = REACTIONS.get(notification.app, {}).get(notification.title, reaction)
     return reaction

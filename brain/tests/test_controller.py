@@ -6,7 +6,7 @@ import pytest
 from dy_robot import controller as controller_module
 from dy_robot.controller import MIN_MOOD_TIME_S, Controller
 from dy_robot.environment.notifications import Notification
-from dy_robot.robot import Mood
+from dy_robot.robot import APP_NAME, BUTTON_PRESSED, Mood
 
 
 class Scenario:
@@ -57,6 +57,13 @@ def test_a_new_reaction_replaces_the_current_one(scenario: Scenario) -> None:
     scenario.step(at=12)
 
     assert scenario.shown == [Mood.TIRED, Mood.HAPPY, Mood.ANGRY, Mood.TIRED]
+
+
+def test_reacts_to_the_button_for_a_moment(scenario: Scenario) -> None:
+    scenario.step(at=1, event=BUTTON_PRESSED, app=APP_NAME)
+    scenario.step(at=4)
+
+    assert scenario.shown == [Mood.TIRED, Mood.HAPPY, Mood.TIRED]
 
 
 def test_wakes_up_when_the_reaction_ends(scenario: Scenario) -> None:
