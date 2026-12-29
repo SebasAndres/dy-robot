@@ -61,7 +61,7 @@ def test_a_new_reaction_replaces_the_current_one(scenario: Scenario) -> None:
 
 def test_wakes_up_when_the_reaction_ends(scenario: Scenario) -> None:
     scenario.step(at=1, event="Stop")
-    scenario.step(at=4)
+    scenario.step(at=2)
 
     scenario.environment.wait_for_news.assert_called_with(timeout=2)
 
