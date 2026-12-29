@@ -1,8 +1,10 @@
-# dy-robot
+# dy-robot :robot:
 
 Un robot de escritorio con ojos animados, luz, sonido y un botón, que reacciona a lo que pasa en la PC.
 
 > En desarrollo: el robot, el control por teclado y la lectura de notificaciones funcionan. El agente que elige el ánimo todavía es un esqueleto.
+
+<img src='diagram.png'>
 
 ## Cómo funciona
 
