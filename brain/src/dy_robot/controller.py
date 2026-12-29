@@ -2,6 +2,7 @@ import time
 
 from dy_robot.agent import Agent
 from dy_robot.environment import Environment, State
+from dy_robot.links import create_link
 from dy_robot.reactions import Reaction, choose_reaction
 from dy_robot.robot import Robot
 
@@ -66,7 +67,7 @@ class Controller:
 
 def main() -> None:
     try:
-        controller = Controller(Agent(), Environment(Robot()))
+        controller = Controller(Agent(), Environment(Robot(create_link())))
         while True:
             controller.step()
     except KeyboardInterrupt:

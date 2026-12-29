@@ -1,13 +1,7 @@
-import time
 from enum import StrEnum
 from threading import Thread
 
-import serial
-from serial.tools import list_ports
-
-ARDUINO_VENDOR_ID = 0x2341
-BAUD_RATE = 9600
-BOOT_TIME_S = 2
+from dy_robot.links import Link
 
 
 class Mood(StrEnum):
@@ -26,28 +20,18 @@ EVENT_RESPONSES: dict[str, Mood] = {
 }
 
 
-def find_port() -> str:
-    for port in list_ports.comports():
-        if port.vid == ARDUINO_VENDOR_ID:
-            return port.device
-    raise SystemExit("Arduino not found. Is it plugged in?")
-
-
 class Robot:
 
-    def __init__(self) -> None:
-        self._port = serial.Serial(find_port(), BAUD_RATE)
-        time.sleep(BOOT_TIME_S)
-        self._port.reset_input_buffer()
+    def __init__(self, link: Link) -> None:
+        self._link = link
         Thread(target=self._listen, daemon=True).start()
 
     def send(self, command: str) -> None:
-        self._port.write(command.encode())
+        self._link.send(command)
 
     def _listen(self) -> None:
         while True:
-            event = self._port.readline().decode(errors="replace").strip()
-            self._handle_event(event)
+            self._handle_event(self._link.read_event())
 
     def _handle_event(self, event: str) -> None:
         print(f"\rrobot: {event}\n> ", end="", flush=True)

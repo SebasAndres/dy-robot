@@ -10,7 +10,8 @@
 
 | Módulo | Responsabilidad |
 |---|---|
-| `robot.py` | Conexión con el Arduino |
+| `robot.py` | Ánimos del robot y respuesta a sus eventos |
+| `links/` | Conexión con el robot: puerto serie o ROS 2 |
 | `keyboard.py` | Control manual |
 | `controller.py` | Ciclo del agente: observar, reaccionar, elegir, aprender |
 | `reactions.py` | Qué expresión breve provoca cada hook de Claude Code, y cuánto dura |
@@ -20,6 +21,46 @@
 | `hooks_setup.py` | Agrega y saca los hooks en la configuración de Claude Code |
 
 Las notificaciones se leen con `busctl` y solo se guardan en memoria.
+
+## Conexión con el robot
+
+| Variable | Valores |
+|---|---|
+| `ROBOT_LINK` | `serial` (por defecto) o `ros` |
+| `ROBOT_PORT` | Puerto serie, por ejemplo `/dev/ttyUSB0`. Si falta, se busca la placa |
+
+Tiene que coincidir con el entorno cargado en la placa: `uno` y `esp32` usan `serial`, y `esp32_ros` usa `ros`.
+
+### ROS 2
+
+Requisitos: ROS 2 Jazzy, que usa Python 3.12, y Docker para el agente de micro-ROS. Para compilar `esp32_ros` también hacen falta `git`, `cmake` y PlatformIO instalado con su instalador oficial o su extensión de VS Code. La primera compilación tarda varios minutos.
+
+1. Crear el entorno de Python con acceso a los paquetes de ROS 2 (una sola vez):
+
+   ```bash
+   uv venv --clear --python /usr/bin/python3.12 --system-site-packages
+   ```
+
+2. Correr el agente, que conecta la placa con ROS 2. Mientras corre, ocupa el puerto serie:
+
+   ```bash
+   docker run -it --rm -v /dev:/dev -v /dev/shm:/dev/shm --privileged --net=host \
+     microros/micro-ros-agent:jazzy serial --dev /dev/ttyUSB0 -b 115200
+   ```
+
+3. En otra terminal, correr el robot:
+
+   ```bash
+   source /opt/ros/jazzy/setup.bash
+   ROBOT_LINK=ros uv run robot-keyboard
+   ```
+
+También se puede probar sin `brain/`:
+
+```bash
+ros2 topic pub --once /robot/command std_msgs/msg/String "{data: h}"
+ros2 topic echo /robot/event
+```
 
 ## Clima y calendario
 
