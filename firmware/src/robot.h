@@ -1,14 +1,14 @@
 #pragma once
+#include "boards/board.h"
 #include "parts/button.h"
 #include "expressions.h"
-
-#define LIGHT_PIN 13
-#define BUZZER_PIN 8
-#define BUTTON_PIN 2
 
 class Robot {
 
   public:
+    Robot(const Board& board)
+      : _light(board.light_pin), _buzzer(board.buzzer_pin), _button(board.button_pin) {}
+
     void begin() {
       _eyes.begin();
       _light.begin();
@@ -40,7 +40,7 @@ class Robot {
 
   private:
     Eyes _eyes;
-    Light _light = Light(LIGHT_PIN);
-    Buzzer _buzzer = Buzzer(BUZZER_PIN);
-    Button _button = Button(BUTTON_PIN);
+    Light _light;
+    Buzzer _buzzer;
+    Button _button;
 };
