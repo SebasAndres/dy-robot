@@ -18,6 +18,124 @@ notificaciones, sistema ──► brain/ (Python) ◄──USB──► firmware
 | [`firmware/`](firmware) | Programa del Arduino UNO o la ESP32, en C++ con PlatformIO |
 | [`brain/`](brain) | Programa de la PC, en Python |
 
+## Arquitectura
+
+Los cilindros son colas, los hexágonos son canales de comunicación y cada recuadro interno es un hilo o una tarea.
+
+### Puerto serie (`uno` y `esp32`)
+
+```mermaid
+flowchart TB
+    subgraph pc["PC · proceso robot-agent (Python)"]
+        subgraph t_notif["Thread daemon: notificaciones"]
+            listen["listen()<br/>parsea cada línea"]
+        end
+        inbox[("NotificationInbox<br/>deque, máx. 20<br/>Lock + Event")]
+        subgraph t_main["Thread principal"]
+            controller["Controller.step()<br/>espera novedades, hasta 10 s"]
+            logic["Agent (esqueleto)<br/>y reactions"]
+            sensors["Sensores: hora, sistema,<br/>clima, calendario"]
+        end
+        subgraph t_robot["Thread daemon: Robot._listen"]
+            events["Environment<br/>evento → notificación"]
+        end
+        port["SerialLink<br/>pyserial"]
+    end
+
+    usb{{"USB serie · 9600 baudios"}}
+
+    subgraph board["Placa · Arduino UNO o ESP32 (C++)"]
+        subgraph loop["loop(), único hilo del programa"]
+            link["SerialLink"]
+            command["handleCommand()"]
+            robot["Robot<br/>step() y draw()"]
+        end
+    end
+    parts["Ojos OLED, LED, buzzer"]
+    button["Botón"]
+
+    dbus(["D-Bus de sesión<br/>escritorio y hooks de Claude Code"]) --> busctl["Subproceso<br/>busctl monitor"]
+    busctl -->|stdout| listen
+    listen -->|add| inbox
+    inbox -->|"wait_for_news / snapshot"| controller
+    sensors --> controller
+    controller <--> logic
+    controller -->|"letra del ánimo"| port
+    port -->|"readline()"| events
+    events -->|add| inbox
+    port <-->|"letras / button pressed"| usb
+    usb <--> link
+    link -->|"receive()"| command --> robot
+    robot --> parts
+    button --> robot
+    robot -->|"button pressed"| link
+```
+
+### ROS 2 (`esp32_ros`)
+
+```mermaid
+flowchart TB
+    subgraph pc["PC · proceso robot-agent (Python)"]
+        subgraph t_notif["Thread daemon: notificaciones"]
+            listen["listen()<br/>parsea cada línea"]
+        end
+        inbox[("NotificationInbox<br/>deque, máx. 20<br/>Lock + Event")]
+        subgraph t_main["Thread principal"]
+            controller["Controller.step()<br/>espera novedades, hasta 10 s"]
+            logic["Agent (esqueleto)<br/>y reactions"]
+            sensors["Sensores: hora, sistema,<br/>clima, calendario"]
+        end
+        subgraph t_robot["Thread daemon: Robot._listen"]
+            events["Environment<br/>evento → notificación"]
+        end
+        publisher["Publisher<br/>nodo robot_brain"]
+        subgraph t_spin["Thread daemon: rclpy.spin"]
+            subscriber["Subscription<br/>nodo robot_brain"]
+        end
+        pc_events[("_events<br/>SimpleQueue")]
+    end
+
+    command_topic{{"Tópico robot/command<br/>std_msgs/String"}}
+    event_topic{{"Tópico robot/event<br/>std_msgs/String"}}
+    uros["micro-ROS agent (Docker)"]
+
+    subgraph board["Placa · ESP32 (C++)"]
+        subgraph core0["Core 0 · tarea ros"]
+            node["Nodo robot<br/>executor y ping cada 2 s"]
+        end
+        commands_queue[("_commands<br/>cola FreeRTOS, 16")]
+        events_queue[("_events<br/>cola FreeRTOS, 16")]
+        subgraph core1["Core 1 · loop()"]
+            command["handleCommand()"]
+            robot["Robot<br/>step() y draw()"]
+        end
+    end
+    parts["Ojos OLED, LED, buzzer"]
+    button["Botón"]
+
+    dbus(["D-Bus de sesión<br/>escritorio y hooks de Claude Code"]) --> busctl["Subproceso<br/>busctl monitor"]
+    busctl -->|stdout| listen
+    listen -->|add| inbox
+    inbox -->|"wait_for_news / snapshot"| controller
+    sensors --> controller
+    controller <--> logic
+    controller -->|"letra del ánimo"| publisher
+    events -->|add| inbox
+    publisher --> command_topic --> uros
+    uros --> event_topic --> subscriber
+    subscriber -->|put| pc_events
+    pc_events -->|get| events
+    uros <-->|"USB serie · 115200 baudios"| node
+    node -->|"una letra por elemento"| commands_queue
+    commands_queue -->|"receive()"| command --> robot
+    robot --> parts
+    button --> robot
+    robot -->|"button pressed"| events_queue
+    events_queue -->|publishEvents| node
+```
+
+En la ESP32, las colas separan la tarea de ROS 2 de `loop()`, para que el robot se siga moviendo aunque no haya conexión.
+
 ## Hardware
 
 | Parte | Pin del Arduino UNO | Pin de la ESP32 |
