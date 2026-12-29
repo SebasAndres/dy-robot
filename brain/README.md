@@ -22,6 +22,14 @@
 
 Las notificaciones se leen con `busctl` y solo se guardan en memoria.
 
+## Logs
+
+`robot-agent` muestra los ánimos y las reacciones. Con `ROBOT_LOG_LEVEL=DEBUG` también muestra las esperas, de qué apps llegan notificaciones (nunca su contenido) y las recompensas:
+
+```bash
+ROBOT_LOG_LEVEL=DEBUG uv run robot-agent
+```
+
 ## Conexión con el robot
 
 | Variable | Valores |
